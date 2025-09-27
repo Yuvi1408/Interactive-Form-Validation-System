@@ -1,67 +1,116 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Interactive Form Validation</title>
-    <link rel="stylesheet" href="styles.css">
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://*; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline';">
+  <title>Interactive Form Validation — Advanced (Phase 4)</title>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <div class="container">
-        <h1>Registration Form</h1>
-        <form id="registrationForm" novalidate>
-            <div class="form-group">
-                <label for="fullName">Full Name *</label>
-                <input type="text" id="fullName" name="fullName" required>
-                <div class="error-message" id="fullName-error"></div>
-            </div>
+  <div class="app" id="app">
+    <header class="header">
+      <h1>Register</h1>
+      <div class="header-controls">
+        <button id="themeToggle" aria-pressed="false" title="Toggle dark/light">🌓</button>
+      </div>
+    </header>
 
-            <div class="form-group">
-                <label for="email">Email Address *</label>
-                <input type="email" id="email" name="email" required>
-                <div class="error-message" id="email-error"></div>
-            </div>
+    <main>
+      <form id="registrationForm" novalidate autocomplete="on" aria-describedby="form-instructions">
+        <p id="form-instructions" class="visually-hidden">All fields marked with * are required. Use keyboard to navigate.</p>
 
-            <div class="form-group">
-                <label for="phone">Phone Number *</label>
-                <input type="tel" id="phone" name="phone" required>
-                <div class="error-message" id="phone-error"></div>
-            </div>
+        <div class="progress-wrap" aria-hidden="false">
+          <div id="progressBar" class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+        </div>
 
-            <div class="form-group">
-                <label for="password">Password *</label>
-                <input type="password" id="password" name="password" required>
-                <div class="error-message" id="password-error"></div>
-                <div class="password-strength">
-                    <div class="strength-meter"></div>
-                    <p class="strength-text">Password strength: <span id="strength-value">None</span></p>
-                </div>
-            </div>
+        <div class="form-row">
+          <label for="username">Username *</label>
+          <div class="input-with-meta">
+            <input id="username" name="username" type="text" inputmode="text" autocomplete="username"
+                   aria-required="true" aria-describedby="username-hint username-err" maxlength="30" />
+            <span id="username-status" class="status-icon" aria-hidden="true"></span>
+          </div>
+          <div id="username-hint" class="hint">Use letters, numbers, underscore. Min 3 chars.</div>
+          <div id="username-err" class="error-message" role="alert" aria-live="polite"></div>
+        </div>
 
-            <div class="form-group">
-                <label for="confirmPassword">Confirm Password *</label>
-                <input type="password" id="confirmPassword" name="confirmPassword" required>
-                <div class="error-message" id="confirmPassword-error"></div>
-            </div>
+        <div class="form-row">
+          <label for="fullName">Full Name *</label>
+          <input id="fullName" name="fullName" type="text" autocomplete="name" aria-required="true" aria-describedby="fullname-err" />
+          <div id="fullname-err" class="error-message" role="alert" aria-live="polite"></div>
+        </div>
 
-            <div class="form-group">
-                <label for="website">Website (optional)</label>
-                <input type="url" id="website" name="website">
-                <div class="error-message" id="website-error"></div>
-            </div>
+        <div class="form-row">
+          <label for="email">Email Address *</label>
+          <input id="email" name="email" type="email" autocomplete="email" inputmode="email" aria-required="true" aria-describedby="email-err" />
+          <div id="email-err" class="error-message" role="alert" aria-live="polite"></div>
+        </div>
 
-            <div class="form-group">
-                <label for="birthdate">Date of Birth *</label>
-                <input type="date" id="birthdate" name="birthdate" required>
-                <div class="error-message" id="birthdate-error"></div>
-            </div>
+        <div class="form-row">
+          <label for="phone">Phone Number *</label>
+          <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" aria-required="true" aria-describedby="phone-err" placeholder="+1 555 555 5555" />
+          <div id="phone-err" class="error-message" role="alert" aria-live="polite"></div>
+        </div>
 
-            <div class="form-group">
-                <button type="submit" id="submitBtn">Register</button>
-            </div>
-        </form>
-        <div id="formSubmissionMessage" class="submission-message"></div>
-    </div>
-    <script src="validation.js"></script>
+        <div class="form-row password-row">
+          <label for="password">Password *</label>
+          <div class="input-with-meta">
+            <input id="password" name="password" type="password" autocomplete="new-password" aria-required="true" aria-describedby="password-hint password-err strength-text" />
+            <button type="button" id="togglePassword" aria-label="Toggle password visibility">👁️</button>
+          </div>
+          <div id="password-hint" class="hint">Min 8 chars; mix uppercase, lowercase, number, symbol.</div>
+          <div class="password-strength" aria-hidden="false">
+            <div id="meter" class="meter" aria-hidden="true"><span id="meterFill" style="width:0%"></span></div>
+            <p id="strength-text" class="strength-text" aria-live="polite">Strength: <strong id="strengthValue">None</strong></p>
+          </div>
+          <div id="password-err" class="error-message" role="alert" aria-live="polite"></div>
+        </div>
+
+        <div class="form-row">
+          <label for="confirmPassword">Confirm Password *</label>
+          <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" aria-required="true" aria-describedby="confirmPassword-err" />
+          <div id="confirmPassword-err" class="error-message" role="alert" aria-live="polite"></div>
+        </div>
+
+        <div class="form-row">
+          <label for="website">Website</label>
+          <input id="website" name="website" type="url" inputmode="url" autocomplete="url" aria-describedby="website-err" />
+          <div id="website-err" class="error-message" role="alert" aria-live="polite"></div>
+        </div>
+
+        <div class="form-row">
+          <label for="birthdate">Date of Birth *</label>
+          <input id="birthdate" name="birthdate" type="date" aria-required="true" aria-describedby="birthdate-err" />
+          <div id="birthdate-err" class="error-message" role="alert" aria-live="polite"></div>
+        </div>
+
+        <div class="form-row">
+          <label for="terms"><input id="terms" name="terms" type="checkbox" aria-required="true" /> I agree to <a href="#" target="_blank">terms</a> *</label>
+          <div id="terms-err" class="error-message" role="alert" aria-live="polite"></div>
+        </div>
+
+        <div class="form-row">
+          <button id="submitBtn" type="submit" disabled>Register</button>
+        </div>
+
+        <div id="formSubmissionMessage" class="submission-message" role="status" aria-live="polite"></div>
+      </form>
+
+      <div class="debug" aria-hidden="true" id="debug"></div>
+    </main>
+
+    <footer class="footer small">
+      <small>Built with progressive UX for Phase 4 — local autosave, offline, backend-ready.</small>
+    </footer>
+  </div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(()=>{/*sw registration optional*/});
+    }
+  </script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>
